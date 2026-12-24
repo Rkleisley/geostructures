@@ -1006,12 +1006,12 @@ def test_as_frame_on_an_all_point_archive(tool):
     assert [_serialise(x) for x in fc] == expected
     if tool == 'polars':
         import polars as pl
-        kept = fc.filter(pl.col('count') > 10)
+        kept = fc.pipe(lambda d: d.filter(pl.col('count') > 10))
         assert [x.properties['count'] for x in kept] == [
             x.properties['count'] for x in light if (x.properties['count'] or 0) > 10
         ]
     elif tool == 'pandas':
-        kept = fc.query('count > 10')
+        kept = fc.pipe(lambda d: d.query('count > 10'))
         assert len(kept) == len([x for x in light if (x.properties['count'] or 0) > 10])
     else:
         with pytest.raises(AttributeError, match='as_frame'):
